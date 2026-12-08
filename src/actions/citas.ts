@@ -1,0 +1,97 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { REGLAS_AGENDA } from "@/config/negocio";
+import { getHorasLibres } from "@/lib/datos/agenda";
+import { estaEnRango } from "@/lib/disponibilidad";
+import { aInstante, esFechaValida, esHoraValida, fechaCancun, sumarMinutos } from "@/lib/fechas";
+import { crearClienteAdmin } from "@/lib/supabase/admin";
+import {
+  normalizarNombre,
+  normalizarTelefono,
+  validarNombre,
+  validarTelefono,
+} from "@/lib/validaciones";
+
+export type DatosNuevaCita = {
+  servicioId: string;
+  fecha: string;
+  hora: string;
+  nombre: string;
+  telefono: string;
+};
+
+export type ResultadoCrearCita = {
+  error: string;
+  /** El horario ya no está disponible: el cliente debe elegir otro. */
+  horarioOcupado?: boolean;
+  campos?: { nombre?: string; telefono?: string };
+};
+
+const HORARIO_OCUPADO = "Ese horario se acaba de ocupar, elige otro.";
+
+/**
+ * Crea una cita. Todo se valida de nuevo en el servidor (nunca se confía en
+ * el navegador). Si todo sale bien, redirige a la confirmación.
+ */
+export async function crearCita(datos: DatosNuevaCita): Promise<ResultadoCrearCita> {
+  // 1. Datos del cliente
+  const errorNombre = validarNombre(datos.nombre);
+  const errorTelefono = validarTelefono(datos.telefono);
+  if (errorNombre || errorTelefono) {
+    return {
+      error: "Revisa tus datos.",
+      campos: { nombre: errorNombre ?? undefined, telefono: errorTelefono ?? undefined },
+    };
+  }
+
+  // 2. Fecha y hora
+  const { fecha, hora } = datos;
+  if (!esFechaValida(fecha) || !esHoraValida(hora)) {
+    return { error: "Fecha u hora inválida." };
+  }
+  if (!estaEnRango(fecha, fechaCancun(new Date()), REGLAS_AGENDA.diasMaximos)) {
+    return { error: "Esa fecha no está disponible.", horarioOcupado: true };
+  }
+
+  const supabase = crearClienteAdmin();
+
+  // 3. Servicio (activo) y su duración/precio actuales
+  const { data: servicio } = await supabase
+    .from("servicios")
+    .select("id, duracion_min, precio")
+    .eq("id", datos.servicioId)
+    .eq("activo", true)
+    .maybeSingle();
+  if (!servicio) return { error: "Ese servicio ya no está disponible." };
+
+  // 4. La hora debe seguir libre (horario, bloqueos, citas, anticipación)
+  const libres = await getHorasLibres(fecha, servicio.duracion_min);
+  if (!libres.includes(hora)) return { error: HORARIO_OCUPADO, horarioOcupado: true };
+
+  // 5. Guardar. El exclusion constraint evita empalmes si dos personas
+  //    confirman el mismo horario al mismo tiempo.
+  const inicio = aInstante(fecha, hora);
+  const { data: cita, error } = await supabase
+    .from("citas")
+    .insert({
+      servicio_id: servicio.id,
+      cliente_nombre: normalizarNombre(datos.nombre),
+      cliente_telefono: normalizarTelefono(datos.telefono),
+      precio: servicio.precio,
+      inicio: inicio.toISOString(),
+      fin: sumarMinutos(inicio, servicio.duracion_min).toISOString(),
+    })
+    .select("id, token_cancelacion")
+    .single();
+
+  if (error) {
+    if (error.code === "23P01") return { error: HORARIO_OCUPADO, horarioOcupado: true };
+    console.error("[crearCita]", error);
+    return { error: "No pudimos guardar tu cita. Intenta de nuevo en un momento." };
+  }
+
+  // Paso e): aquí se notificará al barbero por Telegram.
+
+  redirect(`/agendar/confirmacion?token=${cita.token_cancelacion}`);
+}
