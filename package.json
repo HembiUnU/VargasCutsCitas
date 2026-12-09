@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "db:verificar": "node --env-file=.env.local scripts/verificar-supabase.mjs",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\"",
+    "telegram:chatid": "node --env-file=.env.local scripts/telegram.mjs chatid",
+    "telegram:probar": "node --env-file=.env.local scripts/telegram.mjs probar"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

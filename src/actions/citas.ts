@@ -1,13 +1,16 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { REGLAS_AGENDA } from "@/config/negocio";
 import { puedeCancelar } from "@/lib/cancelacion";
 import { getHorasLibres } from "@/lib/datos/agenda";
 import { getCitaPorToken } from "@/lib/datos/citas";
 import { estaEnRango } from "@/lib/disponibilidad";
 import { aInstante, esFechaValida, esHoraValida, fechaCancun, sumarMinutos } from "@/lib/fechas";
+import { mensajeCitaCancelada, mensajeNuevaCita } from "@/lib/mensajes";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
+import { notificarBarbero } from "@/lib/telegram";
 import {
   normalizarNombre,
   normalizarTelefono,
@@ -61,7 +64,7 @@ export async function crearCita(datos: DatosNuevaCita): Promise<ResultadoCrearCi
   // 3. Servicio (activo) y su duración/precio actuales
   const { data: servicio } = await supabase
     .from("servicios")
-    .select("id, duracion_min, precio")
+    .select("id, nombre, duracion_min, precio")
     .eq("id", datos.servicioId)
     .eq("activo", true)
     .maybeSingle();
@@ -74,12 +77,14 @@ export async function crearCita(datos: DatosNuevaCita): Promise<ResultadoCrearCi
   // 5. Guardar. El exclusion constraint evita empalmes si dos personas
   //    confirman el mismo horario al mismo tiempo.
   const inicio = aInstante(fecha, hora);
+  const nombre = normalizarNombre(datos.nombre);
+  const telefono = normalizarTelefono(datos.telefono);
   const { data: cita, error } = await supabase
     .from("citas")
     .insert({
       servicio_id: servicio.id,
-      cliente_nombre: normalizarNombre(datos.nombre),
-      cliente_telefono: normalizarTelefono(datos.telefono),
+      cliente_nombre: nombre,
+      cliente_telefono: telefono,
       precio: servicio.precio,
       inicio: inicio.toISOString(),
       fin: sumarMinutos(inicio, servicio.duracion_min).toISOString(),
@@ -93,7 +98,20 @@ export async function crearCita(datos: DatosNuevaCita): Promise<ResultadoCrearCi
     return { error: "No pudimos guardar tu cita. Intenta de nuevo en un momento." };
   }
 
-  // Paso e): aquí se notificará al barbero por Telegram.
+  // 6. Avisar al barbero DESPUÉS de responder: si Telegram falla, la cita ya
+  //    quedó guardada y el cliente no espera ni ve ningún error.
+  after(() =>
+    notificarBarbero(
+      mensajeNuevaCita({
+        clienteNombre: nombre,
+        clienteTelefono: telefono,
+        servicio: servicio.nombre,
+        precio: servicio.precio,
+        fecha,
+        hora,
+      }),
+    ),
+  );
 
   redirect(`/agendar/confirmacion?token=${cita.token_cancelacion}`);
 }
@@ -128,7 +146,7 @@ export async function cancelarCita(token: string): Promise<ResultadoCancelar> {
   }
   if (data.length === 0) return { ok: false, error: "Esta cita ya no está activa." };
 
-  // Paso e): aquí se notificará al barbero por Telegram.
+  after(() => notificarBarbero(mensajeCitaCancelada(cita)));
 
   return { ok: true };
 }
