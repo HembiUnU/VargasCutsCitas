@@ -2,7 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { REGLAS_AGENDA } from "@/config/negocio";
+import { puedeCancelar } from "@/lib/cancelacion";
 import { getHorasLibres } from "@/lib/datos/agenda";
+import { getCitaPorToken } from "@/lib/datos/citas";
 import { estaEnRango } from "@/lib/disponibilidad";
 import { aInstante, esFechaValida, esHoraValida, fechaCancun, sumarMinutos } from "@/lib/fechas";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
@@ -94,4 +96,39 @@ export async function crearCita(datos: DatosNuevaCita): Promise<ResultadoCrearCi
   // Paso e): aquí se notificará al barbero por Telegram.
 
   redirect(`/agendar/confirmacion?token=${cita.token_cancelacion}`);
+}
+
+export type ResultadoCancelar = { ok: true } | { ok: false; error: string };
+
+/** Cancela una cita con su token, solo si faltan más de N horas. */
+export async function cancelarCita(token: string): Promise<ResultadoCancelar> {
+  const cita = await getCitaPorToken(token);
+  if (!cita) return { ok: false, error: "No encontramos tu cita." };
+  if (cita.estado !== "confirmada") return { ok: false, error: "Esta cita ya no está activa." };
+
+  const horas = REGLAS_AGENDA.horasMinimasCancelacion;
+  if (!puedeCancelar(cita.inicio, new Date(), horas)) {
+    return {
+      ok: false,
+      error: `Faltan menos de ${horas} horas para tu cita: ya no se puede cancelar en línea. Escríbenos por WhatsApp.`,
+    };
+  }
+
+  // La condición estado = 'confirmada' evita cancelar dos veces.
+  const { data, error } = await crearClienteAdmin()
+    .from("citas")
+    .update({ estado: "cancelada" })
+    .eq("token_cancelacion", token)
+    .eq("estado", "confirmada")
+    .select("id");
+
+  if (error) {
+    console.error("[cancelarCita]", error);
+    return { ok: false, error: "No pudimos cancelar tu cita. Intenta de nuevo." };
+  }
+  if (data.length === 0) return { ok: false, error: "Esta cita ya no está activa." };
+
+  // Paso e): aquí se notificará al barbero por Telegram.
+
+  return { ok: true };
 }

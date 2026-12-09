@@ -1,5 +1,9 @@
 import "server-only";
+import { NEGOCIO } from "@/config/negocio";
+import type { EventoCalendario } from "@/lib/calendario";
 import { fechaCancun, horaCancun } from "@/lib/fechas";
+import { formatearPrecio } from "@/lib/formato";
+import { urlCita } from "@/lib/sitio";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import type { EstadoCita } from "@/types/db";
 
@@ -16,6 +20,8 @@ export type CitaPublica = {
   hora: string;
   estado: EstadoCita;
   clienteNombre: string;
+  /** Solo para uso interno (aviso al barbero); no se muestra en páginas públicas. */
+  clienteTelefono: string;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,7 +32,9 @@ export async function getCitaPorToken(token: string): Promise<CitaPublica | null
 
   const { data, error } = await crearClienteAdmin()
     .from("citas")
-    .select("id, token_cancelacion, precio, inicio, fin, estado, cliente_nombre, servicio:servicios(nombre)")
+    .select(
+      "id, token_cancelacion, precio, inicio, fin, estado, cliente_nombre, cliente_telefono, servicio:servicios(nombre)",
+    )
     .eq("token_cancelacion", token)
     .maybeSingle();
 
@@ -45,5 +53,23 @@ export async function getCitaPorToken(token: string): Promise<CitaPublica | null
     hora: horaCancun(inicio),
     estado: data.estado,
     clienteNombre: data.cliente_nombre,
+    clienteTelefono: data.cliente_telefono,
+  };
+}
+
+/** Datos del evento para Google Calendar / .ics. */
+export function eventoDeCita(cita: CitaPublica): EventoCalendario {
+  return {
+    id: cita.id,
+    titulo: `${cita.servicio} · ${NEGOCIO.nombre}`,
+    descripcion: [
+      `Servicio: ${cita.servicio}`,
+      `Precio: ${formatearPrecio(cita.precio)}`,
+      `Cómo llegar: ${NEGOCIO.mapsUrl}`,
+      `Ver o cancelar tu cita: ${urlCita(cita.token)}`,
+    ].join("\n"),
+    ubicacion: `${NEGOCIO.nombre}, ${NEGOCIO.direccion}`,
+    inicio: new Date(cita.inicio),
+    fin: new Date(cita.fin),
   };
 }

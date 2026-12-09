@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CircleCheck, Loader2 } from "lucide-react";
 import { ResumenCita } from "@/components/agendar/resumen-cita";
+import { AccionesCalendario } from "@/components/cita/acciones-calendario";
+import { EnlaceCita } from "@/components/cita/enlace-cita";
 import { Encabezado } from "@/components/publico/encabezado";
 import { Footer } from "@/components/publico/footer";
 import { buttonVariants } from "@/components/ui/button";
@@ -65,7 +67,10 @@ async function Contenido({ searchParams }: Pick<PageProps<"/agendar/confirmacion
         direccion={NEGOCIO.direccion}
       />
 
-      {/* Paso d): Google Calendar, .ics y enlace para cancelar */}
+      <div className="mt-6 grid gap-4">
+        <AccionesCalendario cita={cita} />
+        <EnlaceCita token={cita.token} />
+      </div>
 
       <div className="mt-8 text-center">
         <Link href="/" className={buttonVariants({ variant: "outline" })}>
