@@ -53,7 +53,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/agendar/confirmacion
     <div>
       <div className="mb-8 text-center">
         <CircleCheck className="mx-auto size-14 text-primary" aria-hidden />
-        <h1 className="mt-4 text-3xl font-bold">¡Cita confirmada!</h1>
+        <h1 className="mt-4 font-gothic text-5xl font-bold">¡Cita confirmada!</h1>
         <p className="mt-2 text-muted-foreground">
           Gracias, {cita.clienteNombre.split(" ")[0]}. Te esperamos.
         </p>

@@ -1,4 +1,4 @@
-# Vargas Cuts · Sitio web y agenda de citas
+# Royalty Barbershop · Sitio web y agenda de citas
 
 Sitio para una barbería en Cancún. Los clientes ven la información y agendan su cita en línea. El barbero recibe los avisos por Telegram y administra todo desde un panel.
 
@@ -177,7 +177,7 @@ Solo el barbero usa el bot. Los clientes no reciben mensajes.
 npm run telegram:probar
 ```
 
-Debe llegar el mensaje "✅ Prueba de Vargas Cuts".
+Debe llegar el mensaje "✅ Prueba de Royalty Barbershop".
 
 ### Avisos que se envían
 

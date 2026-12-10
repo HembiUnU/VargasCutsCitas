@@ -1,44 +1,52 @@
-import { MapPin, Navigation } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { comoLlegarUrl, mapaEmbedUrl, NEGOCIO } from "@/config/negocio";
 import { cn } from "@/lib/utils";
+import { Horarios } from "./horarios";
+import { Redes } from "./redes";
 import { TituloSeccion } from "./titulo-seccion";
 
+/** Sección "Visítanos": horario, dirección, contacto y mapa. */
 export function Ubicacion() {
   return (
-    <section
-      id="ubicacion"
-      aria-labelledby="titulo-ubicacion"
-      className="scroll-mt-16 border-y border-border/60 bg-card/40 px-4 py-20"
-    >
-      <div className="mx-auto max-w-4xl">
-        <TituloSeccion id="titulo-ubicacion" antetitulo="Ubicación" titulo="Visítanos" />
+    <section id="ubicacion" aria-labelledby="titulo-ubicacion" className="scroll-mt-20 px-4 py-20">
+      <div className="mx-auto max-w-6xl">
+        <TituloSeccion id="titulo-ubicacion" titulo="Visítanos" />
 
-        <div className="overflow-hidden rounded-xl border border-border">
-          <iframe
-            src={mapaEmbedUrl}
-            title={`Mapa con la ubicación de ${NEGOCIO.nombre}`}
-            className="block aspect-[4/3] w-full grayscale-[30%] sm:aspect-[16/9]"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allowFullScreen
-          />
-        </div>
+        <div className="grid gap-12 md:grid-cols-[20rem_1fr] md:gap-16">
+          <div className="space-y-10">
+            <Horarios />
 
-        <div className="mt-6 flex flex-col items-center gap-4 text-center">
-          <p className="inline-flex items-start gap-2 text-muted-foreground">
-            <MapPin className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-            {NEGOCIO.direccion}
-          </p>
-          <a
-            href={comoLlegarUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(buttonVariants({ size: "lg" }), "h-11 gap-2 px-8 font-semibold")}
-          >
-            <Navigation className="size-4" aria-hidden />
-            Cómo llegar
-          </a>
+            <div>
+              <h3 className="font-heading text-sm font-bold tracking-wider text-primary uppercase">
+                Dirección
+              </h3>
+              <p className="mt-3 text-lg">{NEGOCIO.direccion}</p>
+              <a
+                href={comoLlegarUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  "mt-4 h-11 px-6 font-heading text-base font-bold tracking-wide uppercase hover:border-primary",
+                )}
+              >
+                Cómo llegar
+              </a>
+            </div>
+
+            <Redes />
+          </div>
+
+          <div className="relative min-h-96 border border-border">
+            <iframe
+              src={mapaEmbedUrl}
+              title={`Mapa con la ubicación de ${NEGOCIO.nombre}`}
+              className="absolute inset-0 size-full grayscale invert-[0.9] contrast-[0.9]"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
         </div>
       </div>
     </section>

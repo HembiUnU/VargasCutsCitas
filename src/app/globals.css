@@ -7,9 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-display);
+  --font-sans: var(--font-barlow);
+  --font-mono: ui-monospace, monospace;
+  --font-heading: var(--font-barlow-condensed);
+  --font-gothic: var(--font-grenze);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,40 +49,48 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Tema Vargas Cuts: negro, dorado y blanco (siempre oscuro). */
+/*
+ * Tema Royalty Barbershop: rojo, blanco y negro (siempre oscuro).
+ * El fondo es el mismo negro cálido del logo para que la imagen se funda con la página.
+ */
 :root {
-  --background: oklch(0.13 0 0);
-  --foreground: oklch(0.97 0 0);
-  --card: oklch(0.18 0 0);
-  --card-foreground: oklch(0.97 0 0);
-  --popover: oklch(0.18 0 0);
-  --popover-foreground: oklch(0.97 0 0);
-  --primary: oklch(0.79 0.12 84); /* dorado */
-  --primary-foreground: oklch(0.13 0 0);
-  --secondary: oklch(0.24 0 0);
-  --secondary-foreground: oklch(0.97 0 0);
-  --muted: oklch(0.22 0 0);
-  --muted-foreground: oklch(0.74 0 0);
-  --accent: oklch(0.26 0.02 84);
-  --accent-foreground: oklch(0.97 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.79 0.12 84);
-  --chart-1: oklch(0.79 0.12 84);
-  --chart-2: oklch(0.65 0.1 84);
-  --chart-3: oklch(0.5 0.08 84);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.5rem;
-  --sidebar: oklch(0.16 0 0);
-  --sidebar-foreground: oklch(0.97 0 0);
-  --sidebar-primary: oklch(0.79 0.12 84);
-  --sidebar-primary-foreground: oklch(0.13 0 0);
-  --sidebar-accent: oklch(0.24 0 0);
-  --sidebar-accent-foreground: oklch(0.97 0 0);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.79 0.12 84);
+  --rojo: #c8232c;
+  --rojo-hover: #a81c24;
+  --blanco: #f4efe8;
+  --negro: #0b0908;
+
+  --background: var(--negro);
+  --foreground: var(--blanco);
+  --card: #15110f;
+  --card-foreground: var(--blanco);
+  --popover: #15110f;
+  --popover-foreground: var(--blanco);
+  --primary: var(--rojo);
+  --primary-foreground: #ffffff;
+  --secondary: #221c19;
+  --secondary-foreground: var(--blanco);
+  --muted: #1d1815;
+  --muted-foreground: #a8a099;
+  --accent: #2a1a18;
+  --accent-foreground: var(--blanco);
+  --destructive: #ff6a55;
+  --border: rgb(244 239 232 / 13%);
+  --input: rgb(244 239 232 / 20%);
+  --ring: #e04a52;
+  --chart-1: var(--rojo);
+  --chart-2: var(--blanco);
+  --chart-3: #8a807a;
+  --chart-4: #4a423e;
+  --chart-5: #2a2421;
+  --radius: 0.25rem;
+  --sidebar: #120f0d;
+  --sidebar-foreground: var(--blanco);
+  --sidebar-primary: var(--rojo);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #221c19;
+  --sidebar-accent-foreground: var(--blanco);
+  --sidebar-border: rgb(244 239 232 / 13%);
+  --sidebar-ring: #e04a52;
 }
 
 @layer base {
@@ -107,9 +116,26 @@
   h1, h2, h3 {
     @apply font-heading;
   }
+  ::selection {
+    background: var(--rojo);
+    color: #fff;
+  }
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
     }
   }
+}
+
+/*
+ * Franja de poste de barbero (rojo, blanco y negro). Se usa en pocos lugares:
+ * arriba del encabezado y como separador.
+ */
+@utility franja-barbero {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--rojo) 0 10px,
+    var(--blanco) 10px 20px,
+    var(--negro) 20px 30px
+  );
 }

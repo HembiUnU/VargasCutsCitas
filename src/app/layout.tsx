@@ -1,16 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Barlow, Barlow_Condensed, Grenze_Gotisch } from "next/font/google";
 import { NEGOCIO } from "@/config/negocio";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-sans",
+/** Texto corrido. */
+const barlow = Barlow({
+  variable: "--font-barlow",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
-const playfair = Playfair_Display({
-  variable: "--font-display",
+/** Encabezados, precios y etiquetas (como el "BARBERSHOP" del logo). */
+const barlowCondensed = Barlow_Condensed({
+  variable: "--font-barlow-condensed",
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
+/** Letra gótica, solo para títulos grandes (como el "Royalty" del logo). */
+const grenze = Grenze_Gotisch({
+  variable: "--font-grenze",
+  subsets: ["latin"],
+  weight: ["500", "700"],
 });
 
 export const metadata: Metadata = {
@@ -19,18 +30,18 @@ export const metadata: Metadata = {
     template: `%s · ${NEGOCIO.nombre}`,
   },
   description: NEGOCIO.descripcion,
-  icons: { icon: NEGOCIO.logo },
+  icons: { icon: "/icono.png", apple: "/icono.png" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#121212",
+  themeColor: "#0b0908",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es-MX"
-      className={`${inter.variable} ${playfair.variable} h-full antialiased`}
+      className={`${barlow.variable} ${barlowCondensed.variable} ${grenze.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

@@ -7,13 +7,17 @@
  */
 
 export const NEGOCIO = {
-  nombre: "Vargas Cuts",
-  eslogan: "Estilo clásico, filo moderno.",
+  nombre: "Royalty Barbershop",
+  /** Nombre corto para espacios reducidos (encabezado en móvil, avisos). */
+  nombreCorto: "Royalty",
+  eslogan: "Cortes con oficio, trato de rey.",
   descripcion:
     "Barbería en Cancún. Cortes, fades y acabados a navaja con atención personalizada.",
 
-  // TODO: reemplaza por /logo.png cuando tengas el logo real.
-  logo: "/logo.svg",
+  logo: "/logo.png",
+  /** Medidas reales del archivo del logo (para que no se deforme). */
+  logoAncho: 722,
+  logoAlto: 683,
 
   ciudad: "Cancún, Quintana Roo",
   // TODO: escribe la dirección exacta (calle, número, colonia/SM, C.P.).
@@ -21,15 +25,24 @@ export const NEGOCIO = {
   coordenadas: { lat: 21.1422957, lng: -86.8659601 },
   mapsUrl: "https://maps.app.goo.gl/VRJ3NnaHLGfX8RbE6",
 
-  // TODO: número real con lada de país, sin "+", espacios ni guiones (52 + 10 dígitos).
-  whatsapp: "529981234567",
-  mensajeWhatsApp: "Hola, quiero información sobre Vargas Cuts.",
+  // Lada de país + 10 dígitos, sin "+", espacios ni guiones.
+  whatsapp: "529984232960",
+  mensajeWhatsApp: "Hola, quiero información sobre Royalty Barbershop.",
 
-  // TODO: cambia por los perfiles reales. Deja "" para ocultar una red.
+  // Deja "" para ocultar una red.
   redes: {
-    instagram: "https://instagram.com/vargascuts",
-    facebook: "https://facebook.com/vargascuts",
-    tiktok: "https://tiktok.com/@vargascuts",
+    instagram: "https://www.instagram.com/vargaas.barberr/",
+    facebook: "",
+    tiktok: "https://www.tiktok.com/@vargaas.barber",
+  },
+
+  /** Foto grande del inicio (a la derecha en computadora). */
+  fotoPortada: {
+    src: "/barbero.jpg",
+    alt: "Eduardo Vargas, barbero de Royalty Barbershop",
+    pie: "Eduardo Vargas · más de 4 años de experiencia",
+    /** Recorte vertical (0% = arriba, 100% = abajo). */
+    enfoque: "25%",
   },
 
   zonaHoraria: "America/Cancun",
@@ -47,14 +60,22 @@ export const REGLAS_AGENDA = {
   horasMinimasCancelacion: 2,
 } as const;
 
-/** Imágenes de la galería (archivos dentro de /public/galeria). */
-export const GALERIA: { src: string; alt: string }[] = [
-  { src: "/galeria/corte-1.svg", alt: "Fade bajo con textura arriba" },
-  { src: "/galeria/corte-2.svg", alt: "Corte clásico con raya lateral" },
-  { src: "/galeria/corte-3.svg", alt: "Fade medio con diseño" },
-  { src: "/galeria/corte-4.svg", alt: "Arreglo de barba a navaja" },
-  { src: "/galeria/corte-5.svg", alt: "Corte texturizado crop" },
-  { src: "/galeria/corte-6.svg", alt: "Pompadour con fade" },
+/**
+ * Galería de cortes (archivos dentro de /public/galeria).
+ * Para agregar una foto: cópiala a /public/galeria y añade una línea aquí.
+ * `enfoque` mueve el recorte vertical de la foto (0% = arriba, 100% = abajo).
+ */
+export const GALERIA: { src: string; titulo: string; enfoque?: string }[] = [
+  { src: "/galeria/burstfade.jpg", titulo: "Burst fade", enfoque: "15%" },
+  { src: "/galeria/highfade.jpg", titulo: "High fade", enfoque: "5%" },
+  { src: "/galeria/lowfade.jpg", titulo: "Low fade", enfoque: "55%" },
+  { src: "/galeria/taperfade.jpg", titulo: "Taper fade", enfoque: "15%" },
+  { src: "/galeria/mohicano.jpg", titulo: "Mohicano", enfoque: "25%" },
+  { src: "/galeria/clasicofade.jpg", titulo: "Clásico con fade", enfoque: "65%" },
+  { src: "/galeria/corteclasico.jpg", titulo: "Corte clásico", enfoque: "30%" },
+  { src: "/galeria/corteescolar.jpg", titulo: "Corte escolar", enfoque: "20%" },
+  { src: "/galeria/fadediseno.jpg", titulo: "Fade con diseño", enfoque: "38%" },
+  { src: "/galeria/mulletdiseno.jpg", titulo: "Mullet con diseño", enfoque: "45%" },
 ];
 
 // ---- Links derivados (no hace falta editarlos) ----

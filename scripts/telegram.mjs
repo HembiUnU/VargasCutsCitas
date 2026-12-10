@@ -41,7 +41,7 @@ if (comando === "chatid") {
   }
   const r = await api("sendMessage", {
     chat_id: chatId,
-    text: "✅ Prueba de Vargas Cuts\nSi ves este mensaje, las notificaciones funcionan.",
+    text: "✅ Prueba de Royalty Barbershop\nSi ves este mensaje, las notificaciones funcionan.",
   });
   console.log(r.ok ? "✓ Mensaje enviado. Revisa Telegram." : `✗ Telegram respondió: ${r.description}`);
   process.exit(r.ok ? 0 : 1);

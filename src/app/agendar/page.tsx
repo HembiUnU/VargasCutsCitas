@@ -16,7 +16,7 @@ export default function Agendar() {
     <>
       <Encabezado />
       <main className="mx-auto w-full max-w-xl flex-1 px-4 py-10 sm:py-14">
-        <h1 className="mb-8 text-center text-3xl font-bold sm:text-4xl">Agenda tu cita</h1>
+        <h1 className="mb-8 text-center font-gothic text-5xl font-bold sm:text-6xl">Agenda tu cita</h1>
         <Suspense fallback={<Cargando />}>
           <Asistente />
         </Suspense>

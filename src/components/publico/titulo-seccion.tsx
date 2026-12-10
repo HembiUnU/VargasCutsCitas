@@ -1,22 +1,30 @@
+import { cn } from "@/lib/utils";
+
 type Props = {
   id: string;
-  antetitulo: string;
   titulo: string;
   descripcion?: string;
+  className?: string;
 };
 
-/** Encabezado común de las secciones de la página pública. */
-export function TituloSeccion({ id, antetitulo, titulo, descripcion }: Props) {
+/**
+ * Encabezado de las secciones públicas: título en letra gótica (como el logo),
+ * alineado a la izquierda y con una línea que separa el contenido.
+ */
+export function TituloSeccion({ id, titulo, descripcion, className }: Props) {
   return (
-    <header className="mx-auto mb-10 max-w-2xl text-center">
-      <p className="text-xs font-semibold tracking-[0.3em] text-primary uppercase">
-        {antetitulo}
-      </p>
-      <h2 id={id} className="mt-3 text-3xl font-bold sm:text-4xl">
+    <header
+      className={cn(
+        "mb-10 flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between sm:gap-10",
+        className,
+      )}
+    >
+      <h2 id={id} className="font-gothic text-5xl leading-none font-bold sm:text-6xl">
         {titulo}
       </h2>
-      <div className="mx-auto mt-4 h-px w-16 bg-primary" aria-hidden />
-      {descripcion && <p className="mt-4 text-muted-foreground">{descripcion}</p>}
+      {descripcion && (
+        <p className="max-w-sm text-muted-foreground sm:pb-1 sm:text-right">{descripcion}</p>
+      )}
     </header>
   );
 }

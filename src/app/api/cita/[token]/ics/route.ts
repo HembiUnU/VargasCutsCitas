@@ -13,7 +13,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/cita
   return new Response(generarIcs(eventoDeCita(cita)), {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="cita-vargas-cuts.ics"',
+      "Content-Disposition": 'attachment; filename="cita-royalty-barbershop.ics"',
       "Cache-Control": "no-store",
     },
   });

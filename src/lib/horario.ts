@@ -27,3 +27,33 @@ export function validarHorario(rangos: RangoDia[]): string | null {
   }
   return null;
 }
+
+export type GrupoHorario = {
+  /** Días seguidos con el mismo horario, en orden de la semana (lunes primero). */
+  dias: number[];
+  /** Rangos ordenados ["HH:MM", "HH:MM"]; vacío = cerrado. */
+  rangos: [string, string][];
+};
+
+const ORDEN = [1, 2, 3, 4, 5, 6, 0];
+
+/**
+ * Junta los días consecutivos que tienen exactamente el mismo horario,
+ * para mostrar "Lunes a viernes" en lugar de cinco renglones iguales.
+ */
+export function agruparHorario(rangos: RangoDia[]): GrupoHorario[] {
+  const grupos: GrupoHorario[] = [];
+  let claveAnterior = "";
+  for (const dia of ORDEN) {
+    const delDia = rangos
+      .filter((r) => r.dia_semana === dia)
+      .map((r) => [r.hora_inicio.slice(0, 5), r.hora_fin.slice(0, 5)] as [string, string])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+    const clave = JSON.stringify(delDia);
+    const ultimo = grupos.at(-1);
+    if (ultimo && clave === claveAnterior) ultimo.dias.push(dia);
+    else grupos.push({ dias: [dia], rangos: delDia });
+    claveAnterior = clave;
+  }
+  return grupos;
+}
